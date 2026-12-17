@@ -61,9 +61,19 @@ function New-Unit([string]$Formato, [int]$Mega) {
     return [pscustomobject]@{ Letra = "$letra"; Raiz = "${letra}:\"; Vhd = $vhd; Formato = $Formato }
 }
 
+# Limpeza: um erro aqui não pode esconder o resultado do teste.
 function Remove-Unit($U) {
-    Invoke-Diskpart "select vdisk file=`"$($U.Vhd)`"", 'detach vdisk'
-    Remove-Item $U.Vhd -Force
+    try {
+        Dismount-DiskImage -ImagePath $U.Vhd | Out-Null
+        Remove-Item $U.Vhd -Force
+    }
+    catch { Write-Host "  (não desmontou $($U.Vhd): $_)" }
+}
+
+# Um erro num caso não impede os outros.
+function Invoke-Case([string]$Nome, [scriptblock]$Caso) {
+    try { & $Caso }
+    catch { Write-Result $false "${Nome}: $("$_" -replace '\s+', ' ') ($($_.InvocationInfo.ScriptLineNumber))" }
 }
 
 # Pseudoaleatório com semente fixa: o conteúdo é sempre o mesmo e não se parece com nenhum formato.
@@ -175,8 +185,8 @@ function Test-Fragmented {
 New-Item -ItemType Directory -Force $pasta | Out-Null
 try {
     $null = Invoke-Lazaro 'unidades'
-    foreach ($f in 'NTFS', 'FAT32', 'exFAT') { Test-Filesystem $f }
-    Test-Fragmented
+    foreach ($f in 'NTFS', 'FAT32', 'exFAT') { Invoke-Case $f { Test-Filesystem $f } }
+    Invoke-Case 'NTFS em pedaços' { Test-Fragmented }
     if ($Sistema) {
         Write-Host "`n=== Unidade do Windows, só leitura"
         $t = [Diagnostics.Stopwatch]::StartNew()
