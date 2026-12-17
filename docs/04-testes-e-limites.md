@@ -4,8 +4,8 @@ Situação da versão 1.0.0.
 
 ## O que os testes cobrem
 
-`cargo test --workspace` roda tudo, sem administrador e sem tocar em disco real: as origens são
-discos sintéticos em memória ou imagens temporárias.
+`cargo test --workspace` roda sem administrador e sem tocar em disco real: as origens são discos
+sintéticos em memória ou imagens temporárias.
 
 | Área | Coberto |
 |---|---|
@@ -16,6 +16,25 @@ discos sintéticos em memória ou imagens temporárias.
 | Janela | abrir, navegar, pesquisar, filtrar, prévia, recuperar um arquivo e uma pasta, parar e fechar no meio de uma varredura (dirigida por um roteiro, com imagens) |
 | Entrada hostil | dados aleatórios e arquivos danificados em todos os formatos, sem travar nem cair |
 | Linha de comando | o executável de ponta a ponta numa imagem, conferindo que ela não muda |
+
+### Unidades formatadas pelo Windows
+
+`testes\unidades-reais.ps1` roda em toda mudança, nas máquinas do GitHub. Ele cria discos virtuais
+fixos (que não repassam TRIM, como um HD ou um pendrive), formata com o próprio Windows, grava,
+apaga, recupera e compara o SHA-256.
+
+| Caso | Resultado |
+|---|---|
+| NTFS, FAT32 e exFAT: fotos, áudio, texto curto e um arquivo de 40 MB, análise rápida | 6 de 6 idênticos em cada um |
+| Os mesmos discos depois de formatados de novo, análise profunda | 4 de 4 idênticos em cada um |
+| NTFS: arquivo de 2,5 GB | idêntico |
+| NTFS: arquivo de 15 MB em 10 pedaços | idêntico |
+| NTFS: arquivo de 100 MB em mais de mil pedaços | aparece como "Só o nome", com o tamanho certo |
+| Gravar na própria unidade sem permissão | recusado em todos |
+| Unidade do Windows em uso, só leitura | análise rápida completa |
+
+O mesmo workflow instala o Lázaro numa máquina limpa, confere a versão e os atalhos, abre a janela,
+fecha e desinstala.
 
 ### Busca por conteúdo com arquivos reais
 
@@ -61,16 +80,20 @@ Num disco real, quem manda no tempo é a leitura.
 
 ## O que não foi testado
 
-- **Unidades reais ao vivo.** Ler uma unidade exige administrador, e só quem usa o computador
-  pode dar essa permissão. O caminho de abertura, o pedido de permissão e a leitura do mapa de
-  espaço livre do Windows ainda não rodaram numa unidade de verdade nesta versão.
-- **Pendrives e cartões físicos.** FAT e exFAT foram testados com imagens.
+- **O pedido de permissão do Windows.** Os testes já rodam como administrador, então o reinício da
+  janela com permissão e a análise de uma unidade real pela janela não são conferidos
+  automaticamente. O motor é o mesmo da linha de comando.
+- **SSDs físicos com TRIM.** O efeito foi simulado com áreas zeradas.
+- **Pendrives e cartões físicos.** FAT32 e exFAT foram testados em discos virtuais.
 - **Cópias de sombra.** Nenhum computador usado nos testes tinha uma.
 - **Comparação com outras ferramentas** na mesma imagem.
 
 ## Limites conhecidos
 
 - **TRIM.** Num SSD, o conteúdo apagado costuma virar zeros em pouco tempo. Não há como ler.
+- **NTFS: arquivo em centenas de pedaços.** O mapa não cabe num registro só, e o Windows o zera ao
+  apagar. O arquivo aparece como "Só o nome". O mapa antigo costuma continuar por um tempo no
+  `$LogFile`, o diário do NTFS, que esta versão ainda não lê.
 - **Arquivo sem registro e em pedaços.** A busca por conteúdo junta pedaços que estão em ordem,
   separados por áreas ocupadas. Dois arquivos apagados misturados um no outro, ou pedaços fora
   de ordem, não voltam.
