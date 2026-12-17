@@ -77,7 +77,7 @@ Prefira deixar para o CI.
 ## Gerar o instalador
 
 ```powershell
-.\instalador\gerar.ps1
+powershell -ExecutionPolicy Bypass -File .\instalador\gerar.ps1
 ```
 
 O resultado vai para `dist`: o instalador, a versão portátil e o `SHA256SUMS.txt`.

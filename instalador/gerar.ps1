@@ -56,7 +56,9 @@ try {
         }
     }
 
-    Remove-Item "$dist\Lazaro-*", "$dist\SHA256SUMS.txt" -ErrorAction SilentlyContinue
+    # Padrões completos: para o Windows, "Lazaro-*" também é o lazaro-gui.exe.
+    Remove-Item "$dist\Lazaro-*-instalador.exe", "$dist\Lazaro-*-portatil.zip", "$dist\SHA256SUMS.txt" `
+        -ErrorAction SilentlyContinue
 
     $saida = & $iscc /Qp "/DVersao=$versao" "/DOrigem=$dist" "/DSaida=$dist" `
         "$PSScriptRoot\lazaro.iss" 2>&1 | ForEach-Object { "$_" }
@@ -66,7 +68,7 @@ try {
     Compress-Archive -DestinationPath $portatil -Path @(
         "$dist\lazaro-gui.exe", "$dist\lazaro.exe", "$PSScriptRoot\LEIA-ME.txt")
 
-    $somas = Get-ChildItem $dist -Filter 'Lazaro-*' | Sort-Object Name | ForEach-Object {
+    $somas = Get-Item "$dist\Lazaro-$versao-instalador.exe", $portatil | ForEach-Object {
         '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name
     }
     [IO.File]::WriteAllText("$dist\SHA256SUMS.txt", ($somas -join "`n") + "`n")
