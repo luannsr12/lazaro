@@ -1,0 +1,17 @@
+[package]
+name = "lazaro-gui"
+description = "Interface gráfica do Lázaro (Win32 nativo, sem dependências externas)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+build = "build.rs"
+
+[[bin]]
+name = "lazaro-gui"
+path = "src/main.rs"
+
+[dependencies]
+lazaro-app.workspace = true
+lazaro-core.workspace = true
+lazaro-io.workspace = true
+lazaro-sink.workspace = true

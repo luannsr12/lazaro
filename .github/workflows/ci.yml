@@ -1,0 +1,84 @@
+# Confere cada mudança: estilo, avisos, testes, instalador e recuperação em unidades reais.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # Versão fixa: um Rust novo não pode quebrar um PR que não tem nada a ver com isso.
+  RUST: 1.98.1
+
+jobs:
+  codigo:
+    name: Código e testes
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Instalar o Rust
+        run: |
+          rustup toolchain install $env:RUST --profile minimal -c rustfmt -c clippy
+          rustup default $env:RUST
+      - name: Formatação
+        run: cargo fmt --all --check
+      - name: Avisos do compilador e do Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Testes
+        run: cargo test --workspace --release --locked
+      - name: Testes demorados
+        run: cargo test --release --locked -p lazaro-carve -- --ignored
+
+  rust-minimo:
+    name: Rust mínimo
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compilar com a versão declarada no Cargo.toml
+        run: |
+          $v = (Select-String -Path Cargo.toml -Pattern '^rust-version = "(.+)"').Matches[0].Groups[1].Value
+          rustup toolchain install $v --profile minimal
+          cargo +$v check --workspace --locked
+
+  pacote:
+    name: Instalador e unidades reais
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Instalar o Rust
+        run: |
+          rustup toolchain install $env:RUST --profile minimal
+          rustup default $env:RUST
+      - name: Gerar o instalador e a versão portátil
+        run: ./instalador/gerar.ps1
+      - name: Instalar, abrir e desinstalar
+        run: ./instalador/testar.ps1
+      - name: Apagar e recuperar em NTFS, FAT32 e exFAT
+        run: ./testes/unidades-reais.ps1 -Sistema
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pacote
+          path: |
+            dist/Lazaro-*
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14

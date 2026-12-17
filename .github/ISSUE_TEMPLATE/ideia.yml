@@ -1,0 +1,17 @@
+name: Ideia
+description: Algo que o Lázaro poderia fazer
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Que problema isso resolve
+      description: Conte a situação em que o Lázaro não ajudou.
+    validations:
+      required: true
+  - type: textarea
+    id: ideia
+    attributes:
+      label: O que você imagina
+    validations:
+      required: true

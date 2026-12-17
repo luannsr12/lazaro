@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.iss text eol=crlf
+/instalador/*.txt text eol=crlf
+*.ico binary
+*.png binary
+/crates/lazaro-carve/tests/amostras/** binary

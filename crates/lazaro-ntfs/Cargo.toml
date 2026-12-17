@@ -1,0 +1,17 @@
+[package]
+name = "lazaro-ntfs"
+description = "Parser NTFS tolerante: MFT (vivos e apagados), atributos, runlists, LZNT1, caminhos e estado de clusters."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+lazaro-core.workspace = true
+
+[features]
+# Expõe o construtor de volumes sintéticos (testes de outros crates).
+testvol = []
+
+[[example]]
+name = "imagem_demo"
+required-features = ["testvol"]

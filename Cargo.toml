@@ -1,0 +1,32 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/lazaro-core",
+    "crates/lazaro-io",
+    "crates/lazaro-ntfs",
+    "crates/lazaro-fat",
+    "crates/lazaro-carve",
+    "crates/lazaro-sink",
+    "crates/lazaro-app",
+    "crates/lazaro-cli",
+    "crates/lazaro-gui",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.85"
+
+[workspace.dependencies]
+lazaro-core = { path = "crates/lazaro-core" }
+lazaro-io = { path = "crates/lazaro-io" }
+lazaro-ntfs = { path = "crates/lazaro-ntfs" }
+lazaro-fat = { path = "crates/lazaro-fat" }
+lazaro-carve = { path = "crates/lazaro-carve" }
+lazaro-sink = { path = "crates/lazaro-sink" }
+lazaro-app = { path = "crates/lazaro-app" }
+
+[profile.release]
+opt-level = 3
+debug = "line-tables-only"
+panic = "unwind"

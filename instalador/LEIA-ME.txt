@@ -1,0 +1,14 @@
+﻿LÁZARO - versão portátil
+
+Não precisa instalar. Extraia o ZIP e abra lazaro-gui.exe.
+
+IMPORTANTE: extraia numa unidade diferente da que tinha o arquivo apagado. Se o arquivo estava na
+unidade C:, use um pendrive.
+
+1. Escolha a unidade e o tipo de análise. O Windows vai pedir permissão de administrador.
+2. Ache o arquivo pelas pastas, pelos tipos, pela pesquisa ou pelos filtros.
+3. Clique em Recuperar e grave em outra unidade.
+
+lazaro.exe é a linha de comando. Abra um terminal como administrador e digite: .\lazaro.exe ajuda
+
+Guia completo: https://github.com/luannsr12/lazaro/blob/main/docs/guia-de-uso.md

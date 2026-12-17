@@ -1,0 +1,43 @@
+name: Defeito
+description: Algo não funcionou como deveria
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Se você está tentando recuperar um arquivo agora, **pare de usar a unidade** onde ele estava.
+        As issues são públicas: cubra nomes de arquivos e pastas que não queira mostrar.
+  - type: textarea
+    id: problema
+    attributes:
+      label: O que aconteceu
+      description: O que você fez, o que esperava e o que apareceu. Copie a mensagem de erro inteira.
+    validations:
+      required: true
+  - type: dropdown
+    id: analise
+    attributes:
+      label: Tipo de análise
+      options: [Rápida, Profunda, Não chegou a analisar]
+    validations:
+      required: true
+  - type: input
+    id: unidade
+    attributes:
+      label: Unidade
+      description: Tipo e formato. No terminal, `lazaro unidades` mostra os dois.
+      placeholder: SSD, NTFS, 500 GB
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do Lázaro e do Windows
+      placeholder: Lázaro 1.0.0, Windows 11 24H2
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Mais informações
+      description: Capturas de tela ou a saída de `lazaro ver ORIGEM --id ID` para o arquivo em questão.

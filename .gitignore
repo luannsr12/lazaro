@@ -1,0 +1,8 @@
+/target/
+/dist/
+# Imagens de disco usadas em testes manuais: grandes e, às vezes, com dados pessoais.
+*.img
+*.dd
+*.raw
+*.vhd
+*.vhdx

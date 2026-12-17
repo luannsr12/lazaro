@@ -1,0 +1,18 @@
+[package]
+name = "lazaro-cli"
+description = "Linha de comando do Lázaro."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "lazaro"
+path = "src/main.rs"
+
+[dependencies]
+lazaro-app.workspace = true
+lazaro-core.workspace = true
+lazaro-io.workspace = true
+
+[dev-dependencies]
+lazaro-ntfs = { workspace = true, features = ["testvol"] }

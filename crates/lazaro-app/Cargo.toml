@@ -1,0 +1,18 @@
+[package]
+name = "lazaro-app"
+description = "Motor do Lázaro: origem, análise rápida e profunda, pastas, filtros, leitura e exportação. Usado pela janela e pela linha de comando."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+lazaro-core.workspace = true
+lazaro-io.workspace = true
+lazaro-ntfs.workspace = true
+lazaro-fat.workspace = true
+lazaro-carve.workspace = true
+lazaro-sink.workspace = true
+
+[dev-dependencies]
+lazaro-ntfs = { workspace = true, features = ["testvol"] }
+lazaro-fat = { workspace = true, features = ["testvol"] }

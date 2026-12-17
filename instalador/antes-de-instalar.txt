@@ -1,0 +1,9 @@
+﻿Leia antes de instalar
+
+Instalar grava arquivos no disco, e qualquer gravação pode ocupar o espaço de um arquivo apagado.
+
+Se o arquivo que você quer recuperar estava na unidade C:, não instale agora. Baixe a versão portátil (o arquivo terminado em -portatil.zip) direto em outra unidade, como um pendrive, e abra o Lázaro por lá:
+
+https://github.com/luannsr12/lazaro/releases
+
+Se o arquivo estava em outra unidade, um pendrive ou um cartão de memória, pode continuar.

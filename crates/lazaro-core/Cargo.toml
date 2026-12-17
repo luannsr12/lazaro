@@ -1,0 +1,8 @@
+[package]
+name = "lazaro-core"
+description = "Tipos-base, leitura de bytes com checagem de limites e o contrato BlockSource."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]

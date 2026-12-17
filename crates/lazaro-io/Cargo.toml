@@ -1,0 +1,9 @@
+[package]
+name = "lazaro-io"
+description = "Fontes de blocos SOMENTE LEITURA: volumes Win32, imagens. Não contém nenhuma API de escrita."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+lazaro-core.workspace = true

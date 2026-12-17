@@ -1,0 +1,4 @@
+# Embute o runtime do Visual C++ nos executáveis. Sem isto, eles pedem a VCRUNTIME140.dll, que um
+# Windows recém-instalado não tem.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

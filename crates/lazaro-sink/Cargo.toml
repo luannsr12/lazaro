@@ -1,0 +1,10 @@
+[package]
+name = "lazaro-sink"
+description = "Único crate que grava: valida o destino, grava só o que foi selecionado, sem sobrescrever."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+lazaro-core.workspace = true
+lazaro-io.workspace = true

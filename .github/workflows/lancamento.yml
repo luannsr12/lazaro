@@ -1,0 +1,64 @@
+# Publica uma versão quando uma tag vX.Y.Z chega ao repositório.
+# O passo a passo está em docs/desenvolvimento.md.
+name: Lançamento
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    name: Conferir a versão
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: A tag, o Cargo.toml e o CHANGELOG dizem a mesma versão
+        run: |
+          versao=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          if [ "v$versao" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::A tag é $GITHUB_REF_NAME, mas o Cargo.toml diz $versao."
+            exit 1
+          fi
+          if ! grep -qF "## [$versao]" CHANGELOG.md; then
+            echo "::error::Falta a seção [$versao] no CHANGELOG.md."
+            exit 1
+          fi
+
+  ci:
+    name: CI
+    needs: conferir
+    uses: ./.github/workflows/ci.yml
+
+  publicar:
+    name: Publicar
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pacote
+          path: pacote
+      - name: Conferir as somas
+        working-directory: pacote
+        run: sha256sum --check SHA256SUMS.txt
+      - name: Criar o lançamento
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          versao="${GITHUB_REF_NAME#v}"
+          awk -v v="## [$versao]" 'index($0, v) == 1 {on = 1; next} /^## \[/ {on = 0} on' \
+            CHANGELOG.md > notas.md
+          gh release create "$GITHUB_REF_NAME" pacote/* \
+            --verify-tag --title "Lázaro $versao" --notes-file notas.md

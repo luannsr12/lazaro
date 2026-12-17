@@ -1,0 +1,9 @@
+[package]
+name = "lazaro-carve"
+description = "Busca profunda: reconhece arquivos pelo conteúdo e descobre onde eles terminam."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+lazaro-core.workspace = true
