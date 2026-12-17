@@ -66,7 +66,8 @@ try {
 
     $portatil = Join-Path $dist "Lazaro-$versao-portatil.zip"
     Compress-Archive -DestinationPath $portatil -Path @(
-        "$dist\lazaro-gui.exe", "$dist\lazaro.exe", "$PSScriptRoot\LEIA-ME.txt")
+        "$dist\lazaro-gui.exe", "$dist\lazaro.exe", "$PSScriptRoot\LEIA-ME.txt",
+        "$raiz\LICENSE")
 
     $somas = Get-Item "$dist\Lazaro-$versao-instalador.exe", $portatil | ForEach-Object {
         '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name

@@ -3,6 +3,10 @@
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o
 [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## Não lançado
+
+- O Lázaro passa a ter a licença MIT, que vale também para a versão 1.0.0.
+
 ## [1.0.0] - 2026-12-17
 
 Primeira versão pública.

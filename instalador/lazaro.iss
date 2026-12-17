@@ -47,6 +47,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "{#Origem}\lazaro-gui.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Origem}\lazaro.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#Nome}"; Filename: "{app}\lazaro-gui.exe"

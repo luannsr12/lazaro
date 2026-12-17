@@ -4,5 +4,7 @@ description = "Tipos-base, leitura de bytes com checagem de limites e o contrato
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
 
 [dependencies]

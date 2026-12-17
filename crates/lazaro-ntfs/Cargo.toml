@@ -4,6 +4,8 @@ description = "Parser NTFS tolerante: MFT (vivos e apagados), atributos, runlist
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
 
 [dependencies]
 lazaro-core.workspace = true

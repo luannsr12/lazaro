@@ -138,5 +138,5 @@ gerar o instalador e publicar uma versão.
 
 ## Licença
 
-O projeto ainda não tem uma licença definida. Até lá, o código pode ser lido aqui, mas os direitos
-de uso, cópia e distribuição continuam reservados.
+[MIT](LICENSE). Você pode usar, copiar, modificar e distribuir, inclusive em produtos comerciais,
+desde que mantenha o aviso de direitos autorais. O programa é fornecido sem garantia.

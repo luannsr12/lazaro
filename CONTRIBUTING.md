@@ -119,5 +119,5 @@ baixado, nada pessoal.
 
 ## Licença das contribuições
 
-O projeto ainda não tem licença definida. Ao enviar um PR, você concorda que sua contribuição seja
-publicada aqui e siga a licença que o projeto adotar.
+O projeto usa a licença [MIT](LICENSE). Ao enviar um PR, você confirma que pode contribuir com
+aquele código e concorda em publicá-lo sob a mesma licença.
