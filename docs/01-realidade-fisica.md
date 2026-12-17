@@ -28,11 +28,11 @@ Exclusão definitiva (Shift+Del, ou o esvaziamento da Lixeira):
 
 | # | Estrutura | O que muda | O que fica para trás |
 |---|---|---|---|
-| 1 | Registro no `$MFT` | A marca `IN_USE` (bit `0x0001` do campo em `0x16`) é zerada, e o número de sequência aumenta. | O registro inteiro: nomes, datas, tamanho, mapa de clusters, dados residentes. Fica até o registro ser reutilizado. |
+| 1 | Registro no `$MFT` | A marca `IN_USE` (bit `0x0001` do campo em `0x16`) é zerada, e o número de sequência aumenta. | O registro inteiro: nomes, datas, tamanho, mapa de clusters, dados residentes. Fica até o registro ser reutilizado. Exceção: se o arquivo estava em centenas de pedaços, o mapa é zerado. |
 | 2 | `$Bitmap` | Os bits dos clusters do arquivo vão para 0 (livres). | Os clusters em si: num HD, intactos até alguém gravar neles. |
 | 3 | Índice `$I30` da pasta | A entrada é removida, e as seguintes são deslocadas. | Bytes antigos na sobra do bloco, com nome, tamanhos e datas. |
 | 4 | `$UsnJrnl:$J` | Ganha um registro de exclusão. | Nome, pasta e momento exato. É um histórico circular. |
-| 5 | `$LogFile` | Ganha as operações de liberação. | Imagens parciais de registros e índices, também em histórico circular. |
+| 5 | `$LogFile` | Ganha as operações de liberação. | Imagens parciais de registros e índices, inclusive mapas zerados no `$MFT`. Também é um histórico circular. |
 | 6 | SSD com TRIM | Os endereços liberados recebem TRIM. | Normalmente nada: a leitura volta zeros. |
 
 Pela Lixeira: o arquivo é renomeado para `X:\$Recycle.Bin\<SID>\$R<id>.<ext>`, e um

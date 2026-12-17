@@ -71,7 +71,7 @@ cargo run --release -p lazaro-app --example escala -- 250000 escala.img
 | `cargo run --release -p lazaro-carve --example validar -- PASTA` | os leitores de formato contra arquivos reais, só lendo |
 | `.\testes\unidades-reais.ps1` | apaga e recupera em NTFS, FAT32 e exFAT formatados pelo Windows |
 
-O último precisa de administrador, cria discos virtuais e grava cerca de 1 GB na pasta temporária.
+O último precisa de administrador, cria discos virtuais e grava cerca de 7 GB na pasta temporária.
 Prefira deixar para o CI.
 
 ## Gerar o instalador

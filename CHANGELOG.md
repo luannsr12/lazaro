@@ -17,7 +17,6 @@ no disco e pode ocupar o espaço dele.
 - NTFS, FAT12, FAT16, FAT32 e exFAT com nomes e pastas. Em outros formatos, ou sem formato, busca
   pelo conteúdo.
 - Condição de cada arquivo conferida no disco, inclusive o que o SSD já zerou.
-- Arquivos grandes do NTFS remontados quando o registro principal se perdeu.
 - Um arquivo sai como ele mesmo; vários saem num ZIP. Tudo é conferido depois de gravado.
 - Linha de comando com o mesmo motor.
 - Instalador e versão portátil, sem dependências.
@@ -25,6 +24,8 @@ no disco e pode ocupar o espaço dele.
 ### Limites
 
 - Num SSD com TRIM, o conteúdo apagado costuma virar zeros em pouco tempo, e nenhum programa o lê.
+- Em NTFS, um arquivo partido em centenas de pedaços volta só com o nome e o tamanho: o Windows
+  zera o mapa dele ao apagar.
 - Esta versão não repara arquivos danificados.
 - O instalador não tem assinatura digital: o Windows pode mostrar um aviso ao abrir.
 

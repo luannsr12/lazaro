@@ -8,7 +8,7 @@
     Lázaro e compara o SHA-256. Só mexe nos discos que ele mesmo cria, e os remove no fim.
 
     Feito para a máquina descartável do workflow. Num computador de verdade também funciona, mas
-    grava cerca de 1 GB na pasta temporária: não rode se estiver tentando recuperar algo dali.
+    grava cerca de 7 GB na pasta temporária: não rode se estiver tentando recuperar algo dali.
 .PARAMETER Lazaro
     O executável da linha de comando.
 .PARAMETER Sistema
@@ -85,6 +85,10 @@ function New-Noise([string]$Caminho, [int]$Mega, [int]$Semente) {
     finally { $f.Dispose() }
 }
 
+function Get-Extents([string]$Arquivo) {
+    return @(fsutil file queryextents $Arquivo | Where-Object { $_ -match 'LCN' }).Count
+}
+
 function Get-Hashes([string]$De) {
     $h = @{}
     Get-ChildItem $De -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object {
@@ -149,9 +153,41 @@ function Test-Filesystem([string]$Formato) {
     finally { Remove-Unit $u }
 }
 
+# O tamanho típico de um vídeo, e um arquivo gravado em partes alternadas com outro.
+function Test-Large {
+    Write-Host "`n=== NTFS, arquivo de 2,5 GB e arquivo em pedaços"
+    $u = New-Unit 'NTFS' 3600
+    try {
+        $b = [byte[]]::new(256KB)
+        [Random]::new(3).NextBytes($b)
+        $a = [IO.File]::Create("$($u.Raiz)em pedaços.bin")
+        $c = [IO.File]::Create("$($u.Raiz)fica no disco.bin")
+        foreach ($i in 1..60) {
+            $b[0] = $i
+            foreach ($f in $a, $c) { $f.Write($b, 0, $b.Length); $f.Flush($true) }
+        }
+        $a.Dispose(); $c.Dispose()
+        New-Noise "$($u.Raiz)vídeo enorme.bin" 2560 5
+        Write-VolumeCache -DriveLetter $u.Letra
+        $pedacos = Get-Extents "$($u.Raiz)em pedaços.bin"
+        $esperado = @{}
+        foreach ($n in 'em pedaços.bin', 'vídeo enorme.bin') {
+            $esperado[(Get-FileHash "$($u.Raiz)$n").Hash] = $n
+            [IO.File]::Delete("$($u.Raiz)$n")
+        }
+        Write-VolumeCache -DriveLetter $u.Letra
+        $s = Join-Path $pasta 'grande'
+        $null = Invoke-Lazaro 'recuperar', "$($u.Letra):", '--min', '1MB', '--sim', '--solto', '--para', $s
+        Test-Recovered "NTFS, 2,5 GB e 15 MB em $pedacos pedaços" $esperado $s
+        Remove-Item $s -Recurse -Force
+    }
+    finally { Remove-Unit $u }
+}
+
 # Enche o disco de arquivos pequenos, apaga um sim e um não, e grava um arquivo grande nos
-# buracos. O mapa dele não cabe num registro só do NTFS.
-function Test-Fragmented {
+# buracos. O mapa dele não cabe num registro só, e o Windows zera esse mapa ao apagar: o arquivo
+# não volta, mas precisa aparecer uma vez só, com o tamanho certo e sem promessa.
+function Test-Shattered {
     Write-Host "`n=== NTFS, arquivo em centenas de pedaços"
     $u = New-Unit 'NTFS' 300
     try {
@@ -165,19 +201,15 @@ function Test-Fragmented {
         }
         for ($i = 0; $i -lt $n; $i += 2) { [IO.File]::Delete("$($u.Raiz)miudos\$i.dat") }
         Write-VolumeCache -DriveLetter $u.Letra
-        $mega = [int][Math]::Floor($n / 2 * 64KB / 1MB * 0.8)
-        $arquivo = "$($u.Raiz)vídeo longo.bin"
-        New-Noise $arquivo $mega 11
+        New-Noise "$($u.Raiz)vídeo longo.bin" 100 11
         Write-VolumeCache -DriveLetter $u.Letra
-        $pedacos = @(fsutil file queryextents $arquivo | Where-Object { $_ -match 'LCN' }).Count
-        $esperado = @{ (Get-FileHash $arquivo).Hash = 'vídeo longo.bin' }
-        [IO.File]::Delete($arquivo)
+        $pedacos = Get-Extents "$($u.Raiz)vídeo longo.bin"
+        [IO.File]::Delete("$($u.Raiz)vídeo longo.bin")
         Write-VolumeCache -DriveLetter $u.Letra
-
-        $null = Invoke-Lazaro 'analisar', "$($u.Letra):", '--tudo', '--min', '1MB'
-        $s = Join-Path $pasta 'fragmentado'
-        $null = Invoke-Lazaro 'recuperar', "$($u.Letra):", '--min', '1MB', '--sim', '--solto', '--para', $s
-        Test-Recovered "NTFS, $mega MB em $pedacos pedaços" $esperado $s
+        $r = Invoke-Lazaro 'analisar', "$($u.Letra):", '--tudo', '--nome', 'longo'
+        $linhas = @($r.Texto -split "`n" | Where-Object { $_ -match 'vídeo longo\.bin' })
+        $certo = $linhas.Count -eq 1 -and $linhas[0] -match 'Só o nome\s+100 MB'
+        Write-Result $certo "NTFS, 100 MB em $pedacos pedaços: $($linhas.Count) linha(s), $($linhas[0] -replace '\s+', ' ')"
     }
     finally { Remove-Unit $u }
 }
@@ -186,7 +218,8 @@ New-Item -ItemType Directory -Force $pasta | Out-Null
 try {
     $null = Invoke-Lazaro 'unidades'
     foreach ($f in 'NTFS', 'FAT32', 'exFAT') { Invoke-Case $f { Test-Filesystem $f } }
-    Invoke-Case 'NTFS em pedaços' { Test-Fragmented }
+    Invoke-Case 'NTFS grande' { Test-Large }
+    Invoke-Case 'NTFS em centenas de pedaços' { Test-Shattered }
     if ($Sistema) {
         Write-Host "`n=== Unidade do Windows, só leitura"
         $t = [Diagnostics.Stopwatch]::StartNew()

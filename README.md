@@ -36,8 +36,6 @@ diretamente, acha esses restos, mostra em que estado estão e grava só o que vo
 - **Procura de dois jeitos.** A análise rápida lê os registros do disco e leva poucos minutos. A
   profunda varre o espaço livre inteiro e reconhece arquivos pelo conteúdo, mesmo sem registro ou
   depois de uma formatação.
-- **Remonta arquivos grandes do NTFS** cujo registro principal se perdeu, a partir dos registros
-  auxiliares que sobraram.
 - **Filtra e pesquisa** por tipo, tamanho, data, condição, origem e nome, sem esperar.
 - **Confere o que gravou.** Um arquivo sai como ele mesmo; vários saem num ZIP com as pastas e as
   datas originais. Tudo é relido e comparado depois de gravado.

@@ -61,12 +61,17 @@ discos sintéticos em memória.
 
 ### Arquivos grandes e fragmentados no NTFS
 
-O mapa de clusters de um arquivo grande pode não caber num registro: ele é dividido em
-**registros auxiliares**, e o principal guarda só a lista deles. Ao apagar, é comum o principal
-ficar com tamanho zero ou ser reutilizado enquanto os auxiliares sobrevivem. O Lázaro agrupa os
-auxiliares órfãos pelo registro a que pertenciam, remonta o mapa e recupera o tamanho a partir do
-nome, do índice da pasta ou do `$I` da Lixeira. Esses arquivos aparecem com a origem "mapa
-remontado".
+O mapa de clusters de um arquivo costuma caber no registro dele, mesmo com vários gigabytes: o que
+pesa é o número de pedaços, não o tamanho. Ao apagar, o NTFS deixa esse mapa no lugar.
+
+Quando os pedaços passam de umas duas centenas, o mapa é dividido em **registros auxiliares**, e o
+principal guarda só a lista deles. Nesse caso o Windows esvazia os auxiliares ao apagar (conferido
+nas versões 20348 e 26100), e o arquivo volta como "Só o nome", com o tamanho tirado do índice da
+pasta.
+
+Os auxiliares às vezes sobrevivem, por exemplo quando o `chkdsk` descarta um registro danificado. O
+Lázaro agrupa os que sobraram pelo registro a que pertenciam, remonta o mapa e mostra a origem como
+"registros auxiliares".
 
 ## 4. Análise profunda
 

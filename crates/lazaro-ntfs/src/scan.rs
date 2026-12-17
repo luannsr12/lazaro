@@ -1374,6 +1374,31 @@ impl PathResolver<'_> {
     }
 }
 
+/// Ao apagar o último arquivo de um bloco de índice, o NTFS grava o marcador de fim em cima do
+/// cabeçalho da entrada: sobram o nome e o tamanho, sem o número do registro. Devolve os
+/// arquivos conhecidos que podem ser donos dessas entradas, por (pasta, nome em minúsculas).
+fn names_without_header(
+    found: &[(u64, IndexEntry)],
+    files: &[DeletedFile],
+) -> HashMap<(u64, String), Vec<usize>> {
+    let mut map: HashMap<(u64, String), Vec<usize>> = found
+        .iter()
+        .filter(|(_, e)| e.file.is_none())
+        .map(|(dir, e)| ((*dir, e.name.name.to_lowercase()), Vec::new()))
+        .collect();
+    if map.is_empty() {
+        return map;
+    }
+    for (i, f) in files.iter().enumerate() {
+        for n in &f.names {
+            if let Some(v) = map.get_mut(&(n.parent.record, n.name.to_lowercase())) {
+                v.push(i);
+            }
+        }
+    }
+    map
+}
+
 /// Distribui os restos de índice: completam o tamanho e o nome de arquivos já conhecidos, ou
 /// viram [`NameTrace`] quando não há mais nada do arquivo no `$MFT`.
 fn link_traces(
@@ -1388,25 +1413,36 @@ fn link_traces(
         let rec = f.base.map_or(f.record, |b| b.record);
         by_ref.entry(rec).or_default().push(i);
     }
+    let by_name = names_without_header(&found, files);
     let mut seen: HashMap<(u64, u16, u64, String), usize> = HashMap::new();
     let mut out: Vec<NameTrace> = Vec::new();
     for (dir, e) in found {
-        if let Some(r) = e.file {
-            let owner = by_ref.get(&r.record).and_then(|v| {
+        let owner = match e.file {
+            Some(r) => by_ref.get(&r.record).and_then(|v| {
                 v.iter().copied().find(|&i| {
                     files.get(i).is_some_and(|f| match f.base {
                         Some(b) => b.seq == r.seq,
                         None => same_generation(r.seq, f.seq),
                     })
                 })
-            });
-            if let Some(f) = owner.and_then(|i| files.get_mut(i)) {
-                f.hint_size = f.hint_size.max(e.name.real_size);
-                if f.names.is_empty() {
-                    f.names.push(e.name);
-                }
-                continue;
+            }),
+            // a data de criação separa dois arquivos que tiveram o mesmo nome
+            None => by_name
+                .get(&(dir, e.name.name.to_lowercase()))
+                .and_then(|v| {
+                    v.iter().copied().find(|&i| {
+                        files
+                            .get(i)
+                            .is_some_and(|f| !f.in_use && f.created() == e.name.created)
+                    })
+                }),
+        };
+        if let Some(f) = owner.and_then(|i| files.get_mut(i)) {
+            f.hint_size = f.hint_size.max(e.name.real_size);
+            if f.names.is_empty() {
+                f.names.push(e.name);
             }
+            continue;
         }
         if e.name.namespace == 2 || out.len() >= MAX_TRACES {
             continue; // só o nome curto 8.3: o longo aparece em outra entrada

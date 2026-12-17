@@ -851,6 +851,53 @@ mod cenarios {
         assert_eq!(cat.traces[0].dir_path, r"\Docs");
     }
 
+    /// Como o NTFS deixa um arquivo em centenas de pedaços depois de apagado: registro com tamanho
+    /// zero, auxiliares esvaziados, e na pasta o nome com o tamanho certo, mas com o cabeçalho
+    /// da entrada coberto pelo marcador de fim.
+    #[test]
+    fn resto_do_indice_sem_cabecalho_nao_vira_outro_arquivo() {
+        let docs = FileRef { record: 22, seq: 2 };
+        let build = |created: FileTime| {
+            let mut vb = volume();
+            vb.alloc(950, 1);
+            vb.put(
+                RecordBuilder::new(22, 2, FLAG_IN_USE | FLAG_DIRECTORY)
+                    .file_name(root(), "Docs")
+                    .index_alloc(950, 1),
+            );
+            let gone = FileRef { record: 51, seq: 2 };
+            let key = file_name_bytes(docs, "Vídeo longo.bin", 115_343_360, 1);
+            let mut block = crate::index::build_block(&[], &[(gone, key)]);
+            block[0x50..0x60].fill(0);
+            vb.write(950, &block);
+            vb.put(
+                RecordBuilder::new(51, 3, DELETED)
+                    .std_info(created)
+                    .file_name_ns(docs, "Vídeo longo.bin", 0, 1)
+                    .attr_list(&[(AT_DATA, 0, FileRef { record: 52, seq: 2 })]),
+            );
+            vb.put(
+                RecordBuilder::new(52, 3, DELETED)
+                    .base(gone)
+                    .attr_nonresident(AT_DATA, "", 0, 0, u64::MAX, &[], 0, (0, 0, 0)),
+            );
+            vb.put(RecordBuilder::new(53, 3, DELETED).base(gone));
+            let src = vb.finish();
+            let ntfs = Ntfs::open(&src).unwrap();
+            Catalog::build(&ntfs, None, &mut |_, _| {}).unwrap()
+        };
+        let cat = build(when());
+        assert!(cat.traces.is_empty(), "{:?}", cat.traces);
+        let f = cat.get(51).unwrap();
+        assert_eq!(f.hint_size, 115_343_360);
+        assert_eq!(f.alloc.state, AllocState::NameOnly);
+
+        // criado em outra data: é outro arquivo com o mesmo nome
+        let cat = build(FileTime(when().0 + 10_000_000));
+        assert_eq!(cat.traces.len(), 1);
+        assert_eq!(cat.get(51).unwrap().hint_size, 0);
+    }
+
     #[test]
     fn so_o_nome_nao_conta_como_recuperavel() {
         let mut vb = volume();

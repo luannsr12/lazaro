@@ -199,6 +199,10 @@ Get-FileHash .\Lazaro-1.0.0-instalador.exe
 SSD isso costuma ser o TRIM, e não há volta por software. Procure outra cópia: backup, nuvem,
 e-mail, outro aparelho.
 
+**O arquivo aparece como "Só o nome", com o tamanho certo.** O mapa que dizia onde estavam os
+pedaços se perdeu. Em NTFS isso é esperado quando o arquivo estava em centenas de pedaços, o que é
+comum em discos quase cheios. A análise profunda ainda pode achar partes dele.
+
 **O arquivo não aparece.** Nesta ordem: limpe os filtros, troque **Com conteúdo** por **Tudo**, pesquise
 por parte do nome e rode a análise profunda. O registro de um arquivo apagado é reaproveitado com
 o tempo. Quando isso acontece, só a busca pelo conteúdo pode achá-lo, e ele volta sem o nome.
