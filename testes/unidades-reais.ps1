@@ -20,6 +20,12 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+# No GitHub, mostra o motivo da falha na página da execução.
+trap {
+    if ($env:GITHUB_ACTIONS) { Write-Host "::error title=Unidades reais::$("$_" -replace '\r?\n', '%0A')" }
+    break
+}
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $Lazaro = (Resolve-Path $Lazaro).Path
 $amostras = Join-Path (Split-Path $PSScriptRoot) 'crates\lazaro-carve\tests\amostras'

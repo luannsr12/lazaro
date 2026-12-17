@@ -8,6 +8,12 @@
     o teste para sem mexer em nada.
 #>
 $ErrorActionPreference = 'Stop'
+
+# No GitHub, mostra o motivo da falha na página da execução.
+trap {
+    if ($env:GITHUB_ACTIONS) { Write-Host "::error title=Testar o instalador::$("$_" -replace '\r?\n', '%0A')" }
+    break
+}
 $dist = Join-Path (Split-Path $PSScriptRoot) 'dist'
 $setup = @(Get-ChildItem $dist -Filter 'Lazaro-*-instalador.exe')
 if ($setup.Count -ne 1) { throw "esperava um instalador em dist\, achei $($setup.Count)" }

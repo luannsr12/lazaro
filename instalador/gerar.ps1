@@ -11,6 +11,12 @@
 param([switch]$SemCompilar)
 
 $ErrorActionPreference = 'Stop'
+
+# No GitHub, mostra o motivo da falha na página da execução.
+trap {
+    if ($env:GITHUB_ACTIONS) { Write-Host "::error title=Gerar o instalador::$("$_" -replace '\r?\n', '%0A')" }
+    break
+}
 $raiz = Split-Path $PSScriptRoot
 $dist = Join-Path $raiz 'dist'
 
@@ -52,8 +58,9 @@ try {
 
     Remove-Item "$dist\Lazaro-*", "$dist\SHA256SUMS.txt" -ErrorAction SilentlyContinue
 
-    & $iscc /Qp "/DVersao=$versao" "/DOrigem=$dist" "/DSaida=$dist" "$PSScriptRoot\lazaro.iss"
-    if ($LASTEXITCODE) { throw 'o Inno Setup falhou' }
+    $saida = & $iscc /Qp "/DVersao=$versao" "/DOrigem=$dist" "/DSaida=$dist" `
+        "$PSScriptRoot\lazaro.iss" 2>&1 | ForEach-Object { "$_" }
+    if ($LASTEXITCODE) { throw "o Inno Setup falhou:`n$($saida -join "`n")" }
 
     $portatil = Join-Path $dist "Lazaro-$versao-portatil.zip"
     Compress-Archive -DestinationPath $portatil -Path @(
